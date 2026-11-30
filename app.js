@@ -1,0 +1,17 @@
+const $=id=>document.getElementById(id);
+let watchId=null,lastPosition=null,totalMeters=0,tripStarted=false;
+const speedEl=$("speed"),gpsState=$("gpsState"),modeLabel=$("modeLabel");
+function setSpeed(value){speedEl.textContent=Number.isFinite(value)?String(Math.round(value)).padStart(3,"0"):"---"}
+function updateClock(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",hour12:false});$("date").textContent=d.toLocaleDateString("th-TH",{day:"2-digit",month:"short"})}
+setInterval(updateClock,1000);updateClock();
+function distance(a,b){const R=6371000,toRad=x=>x*Math.PI/180;const dLat=toRad(b.latitude-a.latitude),dLon=toRad(b.longitude-a.longitude);const x=Math.sin(dLat/2)**2+Math.cos(toRad(a.latitude))*Math.cos(toRad(b.latitude))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function onPosition(pos){const c=pos.coords;let speed=typeof c.speed==="number"&&c.speed>=0?c.speed*3.6:NaN;setSpeed(speed);$("speedCaption").textContent=Number.isFinite(speed)?"ความเร็วจาก GPS":"GPS ยังไม่ส่งค่าความเร็ว";gpsState.textContent="ON";modeLabel.textContent="GPS CONNECTED";$("accuracy").textContent=`ACCURACY ±${Math.round(c.accuracy)} M`;if(lastPosition&&pos.timestamp-lastPosition.timestamp<10000){const d=distance(lastPosition.coords,c);if(d<1000)totalMeters+=d;$("trip").textContent=(totalMeters/1000).toFixed(1)}lastPosition=pos}
+function onError(err){$("speedCaption").textContent=err.code===1?"ไม่ได้รับอนุญาตใช้ตำแหน่ง": "ไม่สามารถอ่าน GPS ได้";gpsState.textContent="ERR";modeLabel.textContent="GPS ERROR";$("accuracy").textContent=err.message||"LOCATION ERROR"}
+$("gpsBtn").addEventListener("click",()=>{if(!("geolocation"in navigator)){onError({code:2,message:"อุปกรณ์ไม่รองรับ GPS"});return}if(!window.isSecureContext){$("speedCaption").textContent="ต้องเปิดผ่าน HTTPS ก่อนใช้งาน GPS";return}watchId=navigator.geolocation.watchPosition(onPosition,onError,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});$("gpsBtn").disabled=true;$("stopBtn").disabled=false;$("speedCaption").textContent="กำลังค้นหาสัญญาณ GPS…"});
+$("stopBtn").addEventListener("click",()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;$("gpsBtn").disabled=false;$("stopBtn").disabled=true;gpsState.textContent="OFF";modeLabel.textContent="GPS PAUSED";$("speedCaption").textContent="หยุดอ่าน GPS";$("accuracy").textContent="GPS PAUSED";setSpeed(NaN)});
+$("resetTrip").addEventListener("click",()=>{totalMeters=0;lastPosition=null;$("trip").textContent="0.0"});
+$("accent").addEventListener("input",e=>document.documentElement.style.setProperty("--accent",e.target.value));
+$("bgColor").addEventListener("input",e=>{document.documentElement.style.setProperty("--bg",e.target.value);document.querySelector(".dashboard").style.backgroundColor=e.target.value});
+$("backgroundUpload").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{document.querySelector(".dashboard").style.backgroundImage=`linear-gradient(#061326bb,#061326dd),url("${reader.result}")`};reader.readAsDataURL(f)});
+$("clearBackground").addEventListener("click",()=>{document.querySelector(".dashboard").style.backgroundImage="";$("backgroundUpload").value=""});
+if("serviceWorker"in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}

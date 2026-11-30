@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07172c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ZONTES STUDIO">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>ZONTES THEME STUDIO</title>
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">Z</span><div><strong>ZONTES</strong><small>THEME STUDIO</small></div></div>
+      <div class="mode-pill"><i></i><span id="modeLabel">GPS READY</span></div>
+    </header>
+
+    <section class="dashboard" aria-label="หน้าปัดความเร็ว">
+      <div class="eyebrow"><span class="pulse"></span> SPORT CUTE <span class="dot">•</span> BLUE EDITION</div>
+      <div class="speed-wrap">
+        <div class="speed-glow"></div>
+        <div class="speed-number" id="speed">---</div>
+        <div class="speed-unit">km/h</div>
+      </div>
+      <div class="speed-caption" id="speedCaption">รอข้อมูล GPS</div>
+      <div class="arc"><span></span></div>
+      <div class="stats">
+        <div class="stat"><span>TRIP</span><strong id="trip">0.0</strong><small>km</small></div>
+        <div class="stat"><span>TIME</span><strong id="clock">--:--</strong><small id="date">--</small></div>
+        <div class="stat"><span>GPS</span><strong id="gpsState">OFF</strong><small>STATUS</small></div>
+      </div>
+      <div class="bottom-line"><span>RIDE DISPLAY</span><span id="accuracy">GPS NOT CONNECTED</span></div>
+    </section>
+
+    <nav class="actions">
+      <button class="primary" id="gpsBtn">เริ่มอ่านความเร็ว GPS</button>
+      <button id="stopBtn" class="secondary" disabled>หยุด GPS</button>
+      <button id="resetTrip" class="secondary">รีเซ็ต Trip</button>
+    </nav>
+
+    <section class="settings">
+      <div class="section-heading"><div><small>PERSONALIZATION</small><h2>ปรับแต่งหน้าปัด</h2></div><span class="gear">✦</span></div>
+      <label class="setting-row"><span>สีหลัก</span><input id="accent" type="color" value="#63dcff" aria-label="เลือกสีหลัก"></label>
+      <label class="setting-row"><span>สีพื้นหลัง</span><input id="bgColor" type="color" value="#07172c" aria-label="เลือกสีพื้นหลัง"></label>
+      <label class="setting-row upload-row"><span>ภาพพื้นหลัง</span><span class="upload-button">เลือกรูปภาพ<input id="backgroundUpload" type="file" accept="image/*"></span></label>
+      <button id="clearBackground" class="text-button">คืนค่าพื้นหลังเดิม</button>
+      <p class="hint">การอ่านความเร็วใช้ GPS ของ iPhone ไม่ได้อ่านจาก ECU หรือเรือนไมล์ ZONTES โดยตรง</p>
+    </section>
+    <footer>ต้นแบบ PWA • ZONTES 150X • ใช้เพื่อทดลองบน iPhone</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
